@@ -1,7 +1,7 @@
 package com.example.todoapp.viewmodel
-
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import com.example.todoapp.model.Todo
 import kotlinx.coroutines.flow.*
 
@@ -49,13 +49,11 @@ class TodoViewModel : ViewModel() {
         val newTask = Todo(id = nextId, title = title)
         _todos.value = _todos.value + newTask
     }
-
     fun toggleTask(id: Int) {
         _todos.value = _todos.value.map { t ->
             if (t.id == id) t.copy(isDone = !t.isDone) else t
         }
     }
-
     fun deleteTask(id: Int) {
         _todos.value = _todos.value.filterNot { it.id == id }
     }
