@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.todoapp.model.Todo
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 
 enum class TodoFilter { ALL, ACTIVE, DONE }
 
@@ -15,12 +14,20 @@ class TodoViewModel : ViewModel() {
     private val _filter = MutableStateFlow(TodoFilter.ALL)
     val filter: StateFlow<TodoFilter> = _filter
 
-    // ✅ Gunakan combine lalu ubah jadi StateFlow dengan stateIn
-    val filteredTodos: StateFlow<List<Todo>> = combine(_todos, _filter) { todos, filter ->
-        when (filter) {
-            TodoFilter.ALL -> todos
-            TodoFilter.ACTIVE -> todos.filter { !it.isDone }
-            TodoFilter.DONE -> todos.filter { it.isDone }
+    // ✅ Tambahkan query (input pencarian)
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query
+
+    // ✅ Gabungkan tiga flow: todos, filter, dan query
+    val filteredTodos: StateFlow<List<Todo>> = combine(_todos, _filter, _query) { todos, filter, query ->
+        todos.filter { todo ->
+            val matchFilter = when (filter) {
+                TodoFilter.ALL -> true
+                TodoFilter.ACTIVE -> !todo.isDone
+                TodoFilter.DONE -> todo.isDone
+            }
+            val matchQuery = todo.title.contains(query, ignoreCase = true)
+            matchFilter && matchQuery
         }
     }.stateIn(
         scope = viewModelScope,
@@ -30,6 +37,11 @@ class TodoViewModel : ViewModel() {
 
     fun setFilter(filter: TodoFilter) {
         _filter.value = filter
+    }
+
+    // ✅ Setter untuk query pencarian
+    fun setQuery(query: String) {
+        _query.value = query
     }
 
     fun addTask(title: String) {
@@ -47,4 +59,8 @@ class TodoViewModel : ViewModel() {
     fun deleteTask(id: Int) {
         _todos.value = _todos.value.filterNot { it.id == id }
     }
+
+    // ✅ Hitung jumlah tugas aktif & selesai
+    fun countActive(): Int = _todos.value.count { !it.isDone }
+    fun countDone(): Int = _todos.value.count { it.isDone }
 }
