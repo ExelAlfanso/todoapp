@@ -22,13 +22,11 @@ fun TodoScreen(vm: TodoViewModel = viewModel()) {
     var text by rememberSaveable { mutableStateOf("") }
     var isSearching by rememberSaveable { mutableStateOf(false) }
 
-    // 🔍 hasil pencarian (langsung filter dari semua todo)
     val searchResults = remember(todos, query) {
         todos.filter { it.title.contains(query, ignoreCase = true) }
     }
 
     Column(Modifier.padding(16.dp)) {
-        // 🟢 Tambah tugas baru
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
@@ -50,7 +48,6 @@ fun TodoScreen(vm: TodoViewModel = viewModel()) {
             Text("Tambah")
         }
 
-        // 🟢 Pencarian dengan tombol Search
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,7 +72,6 @@ fun TodoScreen(vm: TodoViewModel = viewModel()) {
             }
         }
 
-        // 🟢 Mode pencarian aktif
         if (isSearching) {
             Text(
                 text = "Hasil pencarian untuk: \"$query\"",
@@ -102,7 +98,6 @@ fun TodoScreen(vm: TodoViewModel = viewModel()) {
                 }
             }
         } else {
-            // 🟢 Mode normal → tampilkan counter + filter + daftar biasa
             Text(
                 text = "Aktif: ${vm.countActive()} | Selesai: ${vm.countDone()}",
                 style = MaterialTheme.typography.bodyMedium,
@@ -133,13 +128,12 @@ fun TodoScreen(vm: TodoViewModel = viewModel()) {
             }
         }
 
-        // 🔙 Tombol untuk keluar dari mode search
         if (isSearching) {
             Spacer(Modifier.height(12.dp))
             OutlinedButton(
                 onClick = {
                     isSearching = false
-                    vm.setQuery("") // reset pencarian
+                    vm.setQuery("")
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {

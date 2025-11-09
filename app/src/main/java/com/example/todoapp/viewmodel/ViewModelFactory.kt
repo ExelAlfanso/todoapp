@@ -8,9 +8,7 @@ interface TodoRepository {
 }
 class TodoViewModelWithRepo(
     private val repo: TodoRepository
-) : ViewModel() {
-    // Implementasi dengan repo
-}
+) : ViewModel() {}
 class TodoViewModelFactory(
     private val repo: TodoRepository
 ) : ViewModelProvider.Factory {

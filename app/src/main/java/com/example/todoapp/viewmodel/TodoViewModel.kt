@@ -1,5 +1,6 @@
 package com.example.todoapp.viewmodel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import com.example.todoapp.model.Todo
@@ -14,11 +15,9 @@ class TodoViewModel : ViewModel() {
     private val _filter = MutableStateFlow(TodoFilter.ALL)
     val filter: StateFlow<TodoFilter> = _filter
 
-    // ✅ Tambahkan query (input pencarian)
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query
 
-    // ✅ Gabungkan tiga flow: todos, filter, dan query
     val filteredTodos: StateFlow<List<Todo>> = combine(_todos, _filter, _query) { todos, filter, query ->
         todos.filter { todo ->
             val matchFilter = when (filter) {
@@ -39,7 +38,6 @@ class TodoViewModel : ViewModel() {
         _filter.value = filter
     }
 
-    // ✅ Setter untuk query pencarian
     fun setQuery(query: String) {
         _query.value = query
     }
@@ -58,7 +56,6 @@ class TodoViewModel : ViewModel() {
         _todos.value = _todos.value.filterNot { it.id == id }
     }
 
-    // ✅ Hitung jumlah tugas aktif & selesai
     fun countActive(): Int = _todos.value.count { !it.isDone }
     fun countDone(): Int = _todos.value.count { it.isDone }
 }
