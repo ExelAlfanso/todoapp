@@ -1,19 +1,17 @@
 package com.example.todoapp.viewmodel
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.example.todoapp.model.Todo
-interface TodoRepository {
-    suspend fun loadAll(): List<Todo>
-    suspend fun insert(title: String)
-}
-class TodoViewModelWithRepo(
-    private val repo: TodoRepository
-) : ViewModel() {}
+import com.example.todoapp.data.TodoRepositoryImpl
+
 class TodoViewModelFactory(
-    private val repo: TodoRepository
+    private val repo: TodoRepositoryImpl
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        @Suppress("UNCHECKED_CAST")
-        return TodoViewModelWithRepo(repo) as T
+        if (modelClass.isAssignableFrom(TodoViewModelWithRepo::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return TodoViewModelWithRepo(repo) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
